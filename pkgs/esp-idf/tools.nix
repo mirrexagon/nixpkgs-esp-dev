@@ -14,9 +14,10 @@
 , glibc
 , ncurses5
 , python3
-, python310
 , python311
 , python312
+, python313
+, python314
 , libxml2_13
 }:
 
@@ -38,9 +39,10 @@ let
     libusb1
     udev
     python3
-    python310
     python311
     python312
+    python313
+    python314
     libxml2_13
   ];
 
@@ -103,7 +105,7 @@ let
 
       # Configure autoPatchelfHook to ignore missing Python libraries that aren't available
       autoPatchelfIgnoreMissingDeps = [
-        "libpython3.13.so.1.0"
+        "libpython3.10.so.1.0"
         "libpython3.9.so.1.0"
         "libpython3.8.so.1.0"
         "libpython3.7.so.1.0"

@@ -33,6 +33,7 @@ final: prev: let
     { name = "esp-idf-esp32"; alias = esp-idf-xtensa; arch = "xtensa"; }
     { name = "esp-idf-esp32s2"; alias = esp-idf-xtensa; arch = "xtensa"; }
     { name = "esp-idf-esp32s3"; alias = esp-idf-xtensa; arch = "xtensa"; }
+    { name = "esp-idf-esp32s31"; alias = esp-idf-riscv;  arch = "riscv"; }
     { name = "esp-idf-esp32c2"; alias = esp-idf-riscv;  arch = "riscv"; }
     { name = "esp-idf-esp32c3"; alias = esp-idf-riscv;  arch = "riscv"; }
     { name = "esp-idf-esp32c6"; alias = esp-idf-riscv;  arch = "riscv"; }

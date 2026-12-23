@@ -6,20 +6,22 @@
 # pip install -r esp-idf/tools/requirements/requirements.core.txt --constraint=espidf.constraints.v5.5.txt --dry-run
 {
   fetchPypi,
+  fetchFromGitHub,
   fetchurl,
+  lib,
   pythonPackages,
 }:
 with pythonPackages;
 rec {
   idf-component-manager = buildPythonPackage rec {
     pname = "idf-component-manager";
-    version = "2.2.2";
+    version = "3.1.3";
     pyproject = true;
 
     src = fetchPypi {
       inherit version;
       pname = "idf_component_manager";
-      sha256 = "sha256-HKOJIThQ05khSBhDzVjX+cF2hWrBivNZXmQZWBpIGvc=";
+      sha256 = "sha256-RAim7+6z/p4FhTdArQw6tflknaCBPN6ofnH/Wb7SMzQ=";
     };
 
     build-system = [
@@ -51,6 +53,12 @@ rec {
       tqdm
       typing-extensions
       truststore
+
+      psutil
+      rich
+      rich-click
+      esp-pylib
+      pathvalidate
     ]
     ++ cachecontrol.optional-dependencies.filecache;
 
@@ -59,15 +67,53 @@ rec {
     };
   };
 
+  esp-riscv-trace = buildPythonPackage (f-attrs: {
+    pname = "esp-riscv-trace";
+    version = "0.4.0";
+    pyproject = true;
+
+    src = fetchFromGitHub {
+      #inherit (f-attrs) version;
+      #pname = "esp-riscv-trace";
+      #sha256 = lib.fakeHash;
+      owner = "espressif";
+      repo = "esp-riscv-trace";
+      rev = "v${f-attrs.version}";
+      sha256 = "sha256-3XJdsgwXy/1CxVU+8bjRr03/4WreNAMu5UDTfYNwuHU=";
+    };
+
+    build-system = [
+      setuptools
+    ];
+
+    propagatedBuildInputs = [
+      esp-pylib
+      pyelftools
+      rich
+      rich-click
+    ] ++ esp-pylib.optional-dependencies.cli ++ esp-pylib.optional-dependencies.ide;
+
+    optional-dependencies = {
+      dev = [
+        pre-commit
+        commitizen
+        czespressif
+      ];
+      test = [
+        pytest
+      ];
+    };
+  });
+
   esp-coredump = buildPythonPackage rec {
     pname = "esp-coredump";
-    version = "1.13.1";
+    version = "1.19.0";
     pyproject = true;
 
     src = fetchPypi {
       inherit version;
       pname = "esp_coredump";
-      sha256 = "sha256-rz0HbQ4DHB7vClZICYW/Q13N+48MWqEpnup0TyYFzIk=";
+      sha256 = "sha256-4hMQdqN0npO5nwcHaGvFpl/G5FAqvQ9WN/DTTuiQzew=";
     };
 
     build-system = [
@@ -80,7 +126,10 @@ rec {
       construct
       pygdbmi
       esptool
-    ];
+
+      esp-riscv-trace
+      esp-pylib
+    ] ++ esp-pylib.optional-dependencies.cli ++ esp-pylib.optional-dependencies.ide;
 
     meta = {
       homepage = "https://github.com/espressif/esp-coredump";
@@ -89,7 +138,7 @@ rec {
 
   esptool = buildPythonPackage rec {
     pname = "esptool";
-    version = "4.9.0";
+    version = "5.7.0";
     pyproject = true;
 
     build-system = [
@@ -98,7 +147,7 @@ rec {
 
     src = fetchPypi {
       inherit pname version;
-      sha256 = "sha256-9ja0VS84c835TPry1cN/VAfx8z33NkPv7lE4ZzELao4=";
+      sha256 = "sha256-zF5mv6fg4BrIFMEmGKv1bi15PZKCeCD2V1XGwSgDTaU=";
     };
 
     doCheck = false;
@@ -112,6 +161,10 @@ rec {
       pyserial
       reedsolo
       pyyaml
+
+      rich-click
+      click
+      esp-pylib
     ];
 
     # Replaces esptool.py import with .esptool.py-wrapped
@@ -135,7 +188,7 @@ rec {
 
   esp-idf-kconfig = buildPythonPackage rec {
     pname = "esp-idf-kconfig";
-    version = "2.5.0";
+    version = "3.15.0";
     pyproject = true;
 
     build-system = [
@@ -145,7 +198,7 @@ rec {
     src = fetchPypi {
       inherit version;
       pname = "esp_idf_kconfig";
-      sha256 = "sha256-G65GbZh1tlOITRJG1bDKfHq247f0/1pzLjyAljHg45I=";
+      sha256 = "sha256-Dzq5hM1A4dD3Ek3OtIePcOdB/BOAUfYBW2leK8FT5V4=";
     };
 
     doCheck = false;
@@ -157,6 +210,10 @@ rec {
       # initial dependency check.
       intelhex
       rich
+
+      esp-pylib
+      pyparsing
+      textual
     ];
 
     meta = {
@@ -166,13 +223,13 @@ rec {
 
   esp-idf-monitor = buildPythonPackage rec {
     pname = "esp-idf-monitor";
-    version = "1.7.0";
+    version = "1.11.0";
     pyproject = true;
 
     src = fetchPypi {
       inherit version;
       pname = "esp_idf_monitor";
-      sha256 = "sha256-lU5ec8f7d3R+PzBkfiCVbYbnD7ZO1rOJC3TA5ulKGdk=";
+      sha256 = "sha256-ftCH1KaV11zb18FRnZaArSflRvH90xmkUNHkcOM2+50=";
     };
 
     build-system = [
