@@ -22,7 +22,7 @@
           inherit system;
           overlays = [ self.overlays.default ];
           config.permittedInsecurePackages = [
-            "python3.14-ecdsa-0.19.2"
+            nixpkgs.legacyPackages.${system}.python3Packages.ecdsa.name
           ];
         };
       in
