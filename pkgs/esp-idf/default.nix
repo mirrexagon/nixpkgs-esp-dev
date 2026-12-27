@@ -49,6 +49,7 @@ let
   };
 
   allTools = callPackage (import ./tools.nix) {
+    inherit python3;
     toolSpecList = (builtins.fromJSON (builtins.readFile "${src}/tools/tools.json")).tools;
     versionSuffix = "esp-idf-${rev}";
   };
@@ -60,11 +61,7 @@ let
   customPython = (
     python3.withPackages (
       pythonPackages:
-      let
-        customPythonPackages = callPackage (import ./python-packages.nix) { inherit pythonPackages; };
-      in
       with pythonPackages;
-      with customPythonPackages;
       [
         # This list is from `tools/requirements/requirements.core.txt` in the
         # ESP-IDF checkout.

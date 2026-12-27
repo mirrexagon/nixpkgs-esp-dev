@@ -1,5 +1,22 @@
 final: prev: let
-  esp-idf-full = prev.callPackage ./pkgs/esp-idf { };
+  py-pkgs = [
+    "czespressif"
+    "esp-coredump"
+    "esp-idf-diag"
+    "esp-idf-kconfig"
+    "esp-idf-monitor"
+    "esp-idf-nvs-partition-gen"
+    "esp-idf-panic-decoder"
+    "esp-idf-size"
+    "esp-riscv-trace"
+    "esptool"
+    "freertos_gdb"
+    "idf-component-manager"
+    "just-bin"
+    "pyclang"
+  ];
+
+  esp-idf-full = final.callPackage ./pkgs/esp-idf { };
 
   esp-idf-xtensa = esp-idf-full.override {
     toolsToInclude = [
@@ -42,12 +59,20 @@ final: prev: let
   ];
 in deprecatedAlias // {
   inherit esp-idf-full esp-idf-xtensa esp-idf-riscv;
+  pythonPackagesExtensions = (prev.pythonPackagesExtensions or [])
+  ++ [
+    (py-final: py-prev: (prev.lib.listToAttrs (
+      prev.lib.map (p: {
+        name = p;
+        value = py-final.callPackage ./pkgs/${p} {};
+      }) py-pkgs)))
+    ];
 
   # ESP8266
-  gcc-xtensa-lx106-elf-bin = prev.callPackage ./pkgs/esp8266/gcc-xtensa-lx106-elf-bin.nix { };
-  esp8266-rtos-sdk = prev.callPackage ./pkgs/esp8266/esp8266-rtos-sdk/esp8266-rtos-sdk.nix { };
-  esp8266-nonos-sdk = prev.callPackage ./pkgs/esp8266/esp8266-nonos-sdk/esp8266-nonos-sdk.nix { };
+  gcc-xtensa-lx106-elf-bin = final.callPackage ./pkgs/esp8266/gcc-xtensa-lx106-elf-bin.nix { };
+  esp8266-rtos-sdk = final.callPackage ./pkgs/esp8266/esp8266-rtos-sdk/esp8266-rtos-sdk.nix { };
+  esp8266-nonos-sdk = final.callPackage ./pkgs/esp8266/esp8266-nonos-sdk/esp8266-nonos-sdk.nix { };
 
   # QEMU
-  qemu-esp32 = prev.callPackage ./pkgs/qemu-esp32 { };
+  qemu-esp32 = final.callPackage ./pkgs/qemu-esp32 { };
 }
