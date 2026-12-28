@@ -2,7 +2,7 @@
   description = "ESP8266/ESP32 development tools";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -22,7 +22,7 @@
           inherit system;
           overlays = [ self.overlays.default ];
           config.permittedInsecurePackages = [
-            "python3.13-ecdsa-0.19.1"
+            nixpkgs.legacyPackages.${system}.python3Packages.ecdsa.name
           ];
         };
       in
@@ -37,6 +37,7 @@
             esp-idf-esp32c3
             esp-idf-esp32s2
             esp-idf-esp32s3
+            esp-idf-esp32s31
             esp-idf-esp32c6
             esp-idf-esp32h2
             esp-idf-esp32p4
@@ -54,6 +55,7 @@
           esp32c3-idf = import ./shells/esp32c3-idf.nix { inherit pkgs; };
           esp32s2-idf = import ./shells/esp32s2-idf.nix { inherit pkgs; };
           esp32s3-idf = import ./shells/esp32s3-idf.nix { inherit pkgs; };
+          esp32s31-idf = import ./shells/esp32s31-idf.nix { inherit pkgs; };
           esp32c6-idf = import ./shells/esp32c6-idf.nix { inherit pkgs; };
           esp32h2-idf = import ./shells/esp32h2-idf.nix { inherit pkgs; };
           esp32p4-idf = import ./shells/esp32p4-idf.nix { inherit pkgs; };

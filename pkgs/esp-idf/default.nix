@@ -1,8 +1,8 @@
 {
   owner ? "espressif",
   repo ? "esp-idf",
-  rev ? "v5.5.2",
-  sha256 ? "sha256-xYlj8uG/nxeMMNdAY8AbBiA7RYuEOOxoDyb+wVK8QWc=",
+  rev ? "v6.1.1",
+  sha256 ? "sha256-TpTA8UIAo3aWSkRosozrOepQF6lka2x5/z8NfnHF8Rc=",
   toolsToInclude ? [
     "xtensa-esp-elf-gdb"
     "riscv32-esp-elf-gdb"
@@ -49,6 +49,7 @@ let
   };
 
   allTools = callPackage (import ./tools.nix) {
+    inherit python3;
     toolSpecList = (builtins.fromJSON (builtins.readFile "${src}/tools/tools.json")).tools;
     versionSuffix = "esp-idf-${rev}";
   };
@@ -60,11 +61,7 @@ let
   customPython = (
     python3.withPackages (
       pythonPackages:
-      let
-        customPythonPackages = callPackage (import ./python-packages.nix) { inherit pythonPackages; };
-      in
       with pythonPackages;
-      with customPythonPackages;
       [
         # This list is from `tools/requirements/requirements.core.txt` in the
         # ESP-IDF checkout.
@@ -94,6 +91,13 @@ let
 
         # The esp idf vscode extension seems to want pip, too
         pip
+
+        # missing some bits
+        packaging
+        rich-click
+        construct
+        esp-idf-sbom
+        idf-drivers-gdb
       ]
       ++ (extraPythonPackages pythonPackages)
     )
@@ -204,6 +208,7 @@ EOF
     "esp32c3"
     "esp32s2"
     "esp32s3"
+    "esp32s31"
     "esp32c5"
     "esp32c6"
     "esp32h2"

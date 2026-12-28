@@ -14,9 +14,6 @@
 , glibc
 , ncurses5
 , python3
-, python310
-, python311
-, python312
 , libxml2_13
 }:
 
@@ -38,9 +35,6 @@ let
     libusb1
     udev
     python3
-    python310
-    python311
-    python312
     libxml2_13
   ];
 
@@ -101,15 +95,6 @@ let
       nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.isLinux [ autoPatchelfHook ];
       buildInputs = lib.optionals stdenv.isLinux runtimeDeps;
 
-      # Configure autoPatchelfHook to ignore missing Python libraries that aren't available
-      autoPatchelfIgnoreMissingDeps = [
-        "libpython3.13.so.1.0"
-        "libpython3.9.so.1.0"
-        "libpython3.8.so.1.0"
-        "libpython3.7.so.1.0"
-        "libpython3.6.so.1.0"
-      ];
-
       phases = [ "unpackPhase" "installPhase" ] ++ lib.optionals stdenv.isLinux [ "fixupPhase" ];
 
       setSourceRoot = ''sourceRoot=$(echo ./${lib.strings.replicate stripContainerDirs "*/"})'';
@@ -120,10 +105,22 @@ let
       inherit binPaths;
 
       noDumpEnvVars = true;
-
       dontStrip = true;
 
+      postInstall = lib.optionalString stdenv.isLinux ''
+        pyVer="${lib.versions.majorMinor python3.version}"
+        if [ -n "$(find $out -type f -name '*-gdb-3.*')" ]; then
+          if [ -z "$(find $out -type f -name "*-gdb-$pyVer")" ]; then
+            echo "ERROR: No GDB binary found for Python $pyVer in ${pname}" >&2
+            exit 1
+          fi
+          find $out -type f -name '*-gdb-3.*' ! -name "*-gdb-$pyVer" -delete
+        fi
+      '';
+
       installPhase = ''
+        runHook preInstall
+
         cp -r . $out
         rm $out/.attrs.*
 
@@ -151,9 +148,11 @@ let
         if [ -d $out/$libdir ]; then
           ln -s $libdir $out/lib
         fi
+
+        runHook postInstall
       '';
 
-      meta = with lib; {
+      meta = {
         inherit description homepage license;
       };
 
