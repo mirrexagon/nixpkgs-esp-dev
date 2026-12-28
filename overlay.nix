@@ -7,11 +7,13 @@ final: prev: let
     "esp-idf-monitor"
     "esp-idf-nvs-partition-gen"
     "esp-idf-panic-decoder"
+    "esp-idf-sbom"
     "esp-idf-size"
     "esp-riscv-trace"
     "esptool"
     "freertos_gdb"
     "idf-component-manager"
+    "idf-drivers-gdb"
     "just-bin"
     "pyclang"
   ];

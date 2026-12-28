@@ -91,6 +91,13 @@ let
 
         # The esp idf vscode extension seems to want pip, too
         pip
+
+        # missing some bits
+        packaging
+        rich-click
+        construct
+        esp-idf-sbom
+        idf-drivers-gdb
       ]
       ++ (extraPythonPackages pythonPackages)
     )
